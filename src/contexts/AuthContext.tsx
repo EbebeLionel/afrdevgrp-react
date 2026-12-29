@@ -29,7 +29,20 @@ interface AuthContextType {
     returnTo?: string
   ) => Promise<{ needsConfirmation: boolean }>;
   signInWithEmail: (email: string, password: string) => Promise<void>;
+  /** Emails a link that opens /auth on the "choose a new password" form. */
+  sendPasswordReset: (email: string) => Promise<void>;
+  /** Sets a new password for the signed-in user. */
+  updatePassword: (password: string) => Promise<void>;
   logout: () => Promise<void>;
+}
+
+/**
+ * Every sign-in journey comes back to /auth, which shows any error and then
+ * sends the person on to `returnTo`. Only paths on this site are accepted.
+ */
+function authUrl(returnTo: string, extra: Record<string, string> = {}): string {
+  const next = returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/';
+  return `${window.location.origin}/auth?${new URLSearchParams({ next, ...extra })}`;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -99,12 +112,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [userId]);
 
   const signInWithGoogle = useCallback(async (returnTo: string = '/') => {
-    // Only ever return to a path on this site.
-    const path = returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/';
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}${path}`,
+        redirectTo: authUrl(returnTo),
         queryParams: { prompt: 'select_account' },
       },
     });
@@ -113,17 +124,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signUpWithEmail = useCallback(
     async (email: string, password: string, name: string, returnTo: string = '/') => {
-      const path = returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/';
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
           // Read by the handle_new_user trigger to fill in the profile name.
           data: { full_name: name.trim() },
-          emailRedirectTo: `${window.location.origin}${path}`,
+          emailRedirectTo: authUrl(returnTo, { confirmed: '1' }),
         },
       });
       if (error) throw error;
+      // For an address that already has an account, Supabase reports success but
+      // returns a user with no identities, and sends no email.
+      if (!data.session && data.user && data.user.identities?.length === 0) {
+        throw Object.assign(new Error('User already registered'), { code: 'user_already_exists' });
+      }
       // No session yet means the confirmation email must be clicked first.
       return { needsConfirmation: !data.session };
     },
@@ -132,6 +147,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithEmail = useCallback(async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (error) throw error;
+  }, []);
+
+  const sendPasswordReset = useCallback(async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: authUrl('/', { mode: 'reset' }),
+    });
+    if (error) throw error;
+  }, []);
+
+  const updatePassword = useCallback(async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password });
     if (error) throw error;
   }, []);
 
@@ -149,6 +176,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       signUpWithEmail,
       signInWithEmail,
+      sendPasswordReset,
+      updatePassword,
       logout,
     }),
     [
@@ -160,6 +189,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       signUpWithEmail,
       signInWithEmail,
+      sendPasswordReset,
+      updatePassword,
       logout,
     ]
   );

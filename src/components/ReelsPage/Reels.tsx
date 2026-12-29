@@ -73,32 +73,6 @@ const Reels: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUserId]);
   
-  // Scroll-in animation observer
-  useEffect(() => {
-    const observerOptions = {
-      threshold: 0.1,
-      rootMargin: '0px 0px -50px 0px'
-    };
-    
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('animate-in');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, observerOptions);
-    
-    // Observe all reel cards
-    const cards = document.querySelectorAll('.reel-card');
-    cards.forEach((card, index) => {
-      (card as HTMLElement).style.transitionDelay = `${index * 0.1}s`;
-      observer.observe(card);
-    });
-    
-    return () => observer.disconnect();
-  }, [reels]);
-  
   const loadReels = async () => {
     try {
       setLoadError('');
@@ -114,7 +88,7 @@ const Reels: React.FC = () => {
       });
     } catch (error) {
       console.error('Error loading reels:', error);
-      setLoadError('Could not load reels. Please refresh the page.');
+      setLoadError('We could not load reels. Check your connection and try again.');
     } finally {
       setLoading(false);
     }
@@ -208,6 +182,19 @@ const Reels: React.FC = () => {
     });
   };
   
+  // Escape closes whatever is on top: a dialog first, then the full view.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || document.querySelector('.confirm-dialog')) return;
+      if (showCommentsModal) setShowCommentsModal(false);
+      else if (editingReel) { if (!savingCaption) setEditingReel(null); }
+      else if (showUploadModal) { if (!uploading) setShowUploadModal(false); }
+      else if (isFullView) closeFullView();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  });
+
   const handleUploadClick = () => {
     setShowUploadModal(true);
   };
@@ -262,6 +249,7 @@ const Reels: React.FC = () => {
       });
 
       await loadReels();
+      show('Your reel is live.', 'success');
       clearSelection();
       setCaption('');
       setShowUploadModal(false);
@@ -293,6 +281,7 @@ const Reels: React.FC = () => {
     } catch (error) {
       console.error('Error toggling like:', error);
       applyLike(reel.id, !liked); // revert
+      show(toUserMessage(error, 'Your like was not saved. Please try again.'), 'error');
     }
   };
 
@@ -360,6 +349,7 @@ const Reels: React.FC = () => {
       setComments(await getReelComments(reel.id));
     } catch (error) {
       console.error('Error loading comments:', error);
+      show(toUserMessage(error, 'Comments could not be loaded. Please try again.'), 'error');
     } finally {
       setCommentsLoading(false);
     }
@@ -432,16 +422,21 @@ const Reels: React.FC = () => {
         )}
         
         {loading ? (
-          <div className="loading-container">
-            <p>Loading reels...</p>
+          <div className="loading-container" role="status">
+            <div className="spinner" aria-hidden="true" />
+            <p>Loading reels…</p>
           </div>
         ) : loadError ? (
-          <div className="no-reels">
+          <div className="no-reels" role="alert">
             <p>{loadError}</p>
+            <button type="button" className="retry-btn" onClick={() => { setLoading(true); loadReels(); }}>
+              Try again
+            </button>
           </div>
         ) : reels.length === 0 ? (
           <div className="no-reels">
-            <p>No reels yet. Check back soon!</p>
+            <p>No reels yet.</p>
+            <p className="empty-hint">New photos and videos are posted by ADG board members. Check back soon.</p>
           </div>
         ) : !isFullView ? (
           /* Card Grid View */
@@ -454,12 +449,20 @@ const Reels: React.FC = () => {
                 <div
                   key={reel.id}
                   className="reel-card"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Open reel: ${reel.caption || reel.uploaderName}`}
+                  style={{ '--card-delay': `${Math.min(index, 8) * 0.07}s` } as React.CSSProperties}
                   onClick={() => openFullView(index)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFullView(index); } }}
                 >
                   <div className="reel-card-media">
                     {currentMedia.type === 'video' ? (
                       <video
-                        src={currentMedia.url}
+                        src={`${currentMedia.url}#t=0.1`}
+                        preload="metadata"
+                        muted
+                        playsInline
                         className="reel-card-video"
                       />
                     ) : (
@@ -498,7 +501,7 @@ const Reels: React.FC = () => {
         ) : (
           /* Full View with Scroll */
           <div className="reels-fullview" ref={containerRef}>
-            <button className="close-fullview-btn" onClick={closeFullView}>
+            <button className="close-fullview-btn" onClick={closeFullView} aria-label="Close full view">
               ✕
             </button>
             
@@ -601,16 +604,17 @@ const Reels: React.FC = () => {
                       
                       <button 
                         className="action-btn comment-btn"
+                        title="Comments"
                         onClick={() => openComments(reel)}
                       >
                         <span className="action-icon">💬</span>
                         <span className="action-count">{reel.commentCount}</span>
                       </button>
                       
-                      <button className="action-btn view-btn">
+                      <div className="action-btn view-btn" title="Views">
                         <span className="action-icon">👁️</span>
                         <span className="action-count">{reel.views}</span>
-                      </button>
+                      </div>
                       
                       {isAdmin && (
                         <>

@@ -37,6 +37,16 @@ export const BUCKETS = {
 
 export type BucketName = (typeof BUCKETS)[keyof typeof BUCKETS];
 
+export const OFFLINE_MESSAGE =
+  'We could not reach the server. Check your connection and try again in a moment.';
+
+/** True when the request never got an answer (offline, or the project is paused). */
+export function isNetworkError(error: unknown): boolean {
+  const e = error as { message?: string; name?: string } | null;
+  return /failed to fetch|networkerror|load failed|fetch failed/i.test(e?.message || '') ||
+    e?.name === 'AuthRetryableFetchError';
+}
+
 /** Turn a Supabase/PostgREST/Storage error into a message worth showing. */
 export function toUserMessage(
   error: unknown,
@@ -44,6 +54,7 @@ export function toUserMessage(
 ): string {
   const e = error as { code?: string; message?: string; statusCode?: string | number } | null;
   if (!e) return fallback;
+  if (isNetworkError(e)) return OFFLINE_MESSAGE;
   if (e.code === '42501' || String(e.statusCode) === '403') {
     return 'Your account is not authorized to do that.';
   }

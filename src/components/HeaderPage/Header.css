@@ -338,3 +338,10 @@
     animation: none;
   }
 }
+
+/* Drop the wordmark before it crowds the navigation */
+@media (max-width: 860px) {
+  .brand-name {
+    display: none;
+  }
+}

@@ -225,8 +225,9 @@ const Events: React.FC = () => {
     e.preventDefault();
     if (saving) return;
 
-    if (form.endTime <= form.startTime) {
-      setProgress({ progress: 0, status: 'error', error: 'The end time must be after the start time.' });
+    // An end time before the start means the event runs past midnight.
+    if (form.endTime === form.startTime) {
+      setProgress({ progress: 0, status: 'error', error: 'The start and end times are the same. Please change one of them.' });
       return;
     }
 
@@ -284,7 +285,8 @@ const Events: React.FC = () => {
 
   const statusOf = (event: EventType): Status => getEventStatus(event.date, event.startTime, event.endTime);
   const ongoing = events.filter((e) => statusOf(e) === 'ongoing');
-  const upcoming = events.filter((e) => statusOf(e) === 'upcoming');
+  // The list arrives newest first, which suits past events; upcoming ones read soonest first.
+  const upcoming = events.filter((e) => statusOf(e) === 'upcoming').reverse();
   const past = events.filter((e) => statusOf(e) === 'past');
 
   const section = (title: string, items: EventType[], status: Status, tone: string) =>
@@ -426,6 +428,9 @@ const Events: React.FC = () => {
                 <div className="form-group">
                   <label htmlFor="ev-end">End time *</label>
                   <input id="ev-end" type="time" value={form.endTime} onChange={setField('endTime')} required disabled={saving} />
+                  {form.startTime && form.endTime && form.endTime < form.startTime && (
+                    <small>Ends the next day.</small>
+                  )}
                 </div>
               </div>
 

@@ -51,6 +51,10 @@ security rules, and the two storage buckets (`event-photos`, `reel-media`).
    **Confirm email** switched on. People can sign up with Google or with an
    email and password. Email sign-ups must click the confirmation link before
    they count as signed in, which admin checks depend on.
+   **Custom email sender needed.** Supabase only delivers its built-in emails
+   to members of your Supabase team, a few per hour. Until you add a sender
+   under **Authentication > Emails > SMTP Settings**, the public cannot finish
+   email sign-up or reset a password. Google sign-in is not affected.
 3. **Authentication > URL Configuration**:
    - Site URL: `https://african-development-group-columbia.vercel.app`
    - Redirect URLs: add `https://african-development-group-columbia.vercel.app/**`

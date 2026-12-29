@@ -84,16 +84,6 @@
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease, opacity 0.6s ease, transform 0.6s ease;
   cursor: pointer;
-  
-  /* Initial state - hidden */
-  opacity: 0;
-  transform: translateY(30px);
-}
-
-/* Animated state - visible */
-.reel-card.animate-in {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .reel-card:hover {
@@ -1373,4 +1363,40 @@
 .loading-container {
   min-height: 240px;
   font-size: 1rem;
+}
+
+/* Entrance runs on mount and needs no JavaScript, so cards can never stay hidden */
+@keyframes reelFadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+.reel-card {
+  animation: reelFadeUp 0.5s var(--ease) var(--card-delay, 0s) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel-card { animation: none; }
+}
+
+.loading-container {
+  flex-direction: column;
+}
+
+/* Full view sits exactly under the header */
+.reels-fullview {
+  top: var(--header-h);
+}
+
+.close-fullview-btn {
+  top: calc(var(--header-h) + 12px);
+}
+
+.fullview-item {
+  height: calc(100vh - var(--header-h));
+  min-height: calc(100vh - var(--header-h));
+}
+
+.view-btn {
+  cursor: default;
 }
