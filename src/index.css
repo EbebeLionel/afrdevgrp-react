@@ -1,21 +1,166 @@
-body {
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600;700&display=swap');
+
+/* ==========================================
+   Design tokens. Change the look of the whole site here.
+   ========================================== */
+:root {
+  /* Lemon-green */
+  --lime: #d6f53c;          /* accent: buttons, underlines, highlights */
+  --lime-soft: #e6fb7a;
+  --lime-glow: #627a00;     /* the deep lemon at the top of every page */
+  --lime-glow-mid: #3d4d06;
+  --lime-ink: #151b00;      /* text placed on top of --lime */
+
+  /* Surfaces */
+  --bg: #070a04;
+  --surface: #11160b;
+  --surface-2: #1a2111;
+  --line: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.28);
+
+  /* Text */
+  --text: #f4f7ea;
+  --text-muted: #aab49b;
+
+  /* Status */
+  --danger: #ff6f61;
+  --danger-bg: rgba(255, 111, 97, 0.12);
+  --success: #8fe36b;
+
+  --font-display: 'Bricolage Grotesque', 'Segoe UI', sans-serif;
+  --font-body: 'Instrument Sans', 'Segoe UI', sans-serif;
+
+  --radius: 18px;
+  --pill: 999px;
+  --header-h: 64px;
+  --gutter: clamp(16px, 4vw, 64px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 16px);
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+/* Every page opens with the same lemon glow falling off into black. */
+.whole {
+  width: 100%;
+  min-height: 100vh;
+  background:
+    radial-gradient(120% 78vh at 50% 0%, var(--lime-glow) 0%, var(--lime-glow-mid) 34%, rgba(28, 36, 5, 0.6) 66%, transparent 100%)
+      no-repeat,
+    var(--bg);
 }
 
-/* Scroll Animation Styles */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+a {
+  color: var(--lime);
+}
+
+::selection {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   Shared pill buttons
+   ========================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 24px;
+  border-radius: var(--pill);
+  border: 1px solid transparent;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease), background-color 0.25s ease, color 0.25s ease,
+    border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn:active {
+  transform: scale(0.95);
+}
+
+.btn--solid {
+  background: #fff;
+  color: var(--lime-ink);
+}
+
+.btn--solid:hover {
+  background: var(--lime);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(214, 245, 60, 0.28);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: #fff;
+  border-color: var(--line-strong);
+}
+
+.btn--ghost:hover {
+  border-color: var(--lime);
+  color: var(--lime);
+  transform: translateY(-2px);
+}
+
+/* ==========================================
+   Scroll reveal
+   ========================================== */
 .animate-on-scroll {
   opacity: 0;
-  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
 }
 
 .animate-on-scroll.is-visible {
@@ -23,50 +168,25 @@ code {
   transform: translateY(0) translateX(0);
 }
 
-/* Slide Up Animation */
-.slide-up {
-  transform: translateY(50px);
-}
+.slide-up { transform: translateY(40px); }
+.slide-down { transform: translateY(-40px); }
+.slide-left { transform: translateX(40px); }
+.slide-right { transform: translateX(-40px); }
+.fade-in { transform: none; }
 
-/* Slide Down Animation */
-.slide-down {
-  transform: translateY(-50px);
-}
+.delay-100 { transition-delay: 0.1s; }
+.delay-200 { transition-delay: 0.2s; }
+.delay-300 { transition-delay: 0.3s; }
+.delay-400 { transition-delay: 0.4s; }
+.delay-500 { transition-delay: 0.5s; }
 
-/* Slide Left Animation */
-.slide-left {
-  transform: translateX(50px);
-}
-
-/* Slide Right Animation */
-.slide-right {
-  transform: translateX(-50px);
-}
-
-/* Fade In (no slide) */
-.fade-in {
-  transform: none;
-}
-
-/* Delay variations for staggered animations */
-.delay-100 {
-  transition-delay: 0.1s;
-}
-
-.delay-200 {
-  transition-delay: 0.2s;
-}
-
-.delay-300 {
-  transition-delay: 0.3s;
-}
-
-.delay-400 {
-  transition-delay: 0.4s;
-}
-
-.delay-500 {
-  transition-delay: 0.5s;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-on-scroll {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* ==========================================
@@ -74,7 +194,7 @@ code {
    ========================================== */
 .feedback-toasts {
   position: fixed;
-  top: 84px;
+  top: calc(var(--header-h) + 16px);
   right: 16px;
   z-index: 20000;
   display: flex;
@@ -90,18 +210,19 @@ code {
   align-items: flex-start;
   gap: 12px;
   padding: 14px 16px;
-  border-radius: 12px;
-  background: #fff;
-  color: #1f2d2a;
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--text);
   font-size: 0.98rem;
   line-height: 1.4;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-  border-left: 5px solid #4A90A4;
-  animation: toastIn 0.25s ease-out both;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--lime);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  animation: toastIn 0.3s var(--ease) both;
 }
 
-.feedback-toast--success { border-left-color: #2e7d32; }
-.feedback-toast--error { border-left-color: #c62828; }
+.feedback-toast--success { border-left-color: var(--success); }
+.feedback-toast--error { border-left-color: var(--danger); }
 
 .feedback-toast span { flex: 1; }
 
@@ -111,14 +232,8 @@ code {
   font-size: 1.3rem;
   line-height: 1;
   cursor: pointer;
-  color: #666;
+  color: var(--text-muted);
   padding: 0 2px;
-}
-
-.feedback-toast__close:focus-visible,
-.confirm-dialog button:focus-visible {
-  outline: 3px solid #4A90A4;
-  outline-offset: 2px;
 }
 
 @keyframes toastIn {
@@ -136,7 +251,7 @@ code {
 }
 
 .confirm-dialog__message {
-  color: #444;
+  color: var(--text-muted);
   line-height: 1.5;
   margin-bottom: 24px;
 }
@@ -149,22 +264,33 @@ code {
 }
 
 .confirm-dialog__actions button {
-  padding: 11px 20px;
-  border-radius: 10px;
+  padding: 11px 22px;
+  border-radius: var(--pill);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  border: 2px solid #4A90A4;
-  background: #fff;
-  color: #2c4a52;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text);
+  transition: transform 0.2s var(--ease), border-color 0.2s ease;
 }
 
-.confirm-dialog__confirm {
-  background: #4A90A4 !important;
-  color: #fff !important;
+.confirm-dialog__actions button:hover {
+  border-color: var(--lime);
 }
 
-.confirm-dialog__confirm.is-danger {
-  background: #c62828 !important;
-  border-color: #c62828;
+.confirm-dialog__actions button:active {
+  transform: scale(0.95);
+}
+
+.confirm-dialog__actions .confirm-dialog__confirm {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--lime-ink);
+}
+
+.confirm-dialog__actions .confirm-dialog__confirm.is-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #1a0503;
 }

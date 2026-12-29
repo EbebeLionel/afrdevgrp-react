@@ -1,253 +1,39 @@
-.Header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  height: 60px;
-  background: linear-gradient(90deg,#b9f6be 0%, #159320 100%);
-  padding: 0 15px;
-  box-sizing: border-box;
-  position: relative;
-  z-index: 1000;
-}
-
-.Header h1 {
-  font-size: 2.2rem;
-  font-weight: bold;
-  margin: 0;
-  color: #333;
-  cursor: pointer;
-  transition: color 0.3s ease;
-}
-
-.Header h1:hover {
-  color: #555;
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-}
-
-.nav ul {
-  display: flex;
-  list-style: none;
-  gap: 12px;
-  margin: 0;
-  padding: 2px 12px;
-  background-color: rgba(255, 255, 255, 0.7);
-  border-radius: 20px;
-  align-items: center;
-}
-
-.nav li {
-  cursor: pointer;
-  padding: 10px;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  position: relative;
-}
-
-.nav li img {
-  width: 30px;
-  height: auto;
-  object-fit: contain;
-  transition: transform 0.2s ease;
-}
-
-.nav li:hover {
-  background-color: rgba(255, 255, 255, 0.9);
-  transform: scale(1.1);
-}
-
-.nav li:hover img {
-  transform: scale(1.15);
-}
-
-.nav li:active {
-  background-color: rgba(143, 227, 136, 0.5);
-  transform: scale(0.95);
-}
-
-.nav li.active {
-  background-color: rgba(143, 227, 136, 0.3);
-}
-
-/* User Avatar Styles */
-.user-avatar-container {
-  position: relative;
-  padding: 0 !important;
-}
-
-.user-avatar {
-  width: 45px;
-  height: 45px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #4CAF50, #45a049);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 1.3rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  border: 3px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 3px 10px rgba(76, 175, 80, 0.4);
-  position: relative;
-  overflow: hidden;
-}
-
-.user-avatar:hover {
-  transform: scale(1.1);
-  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.6);
-  border-color: #fff;
-}
-
-.user-avatar:active {
-  transform: scale(0.95);
-}
-
-/* Dropdown Menu */
-.user-dropdown {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.05);
-  min-width: 240px;
-  z-index: 10000;
-  animation: dropdownFadeIn 0.2s ease;
-  overflow: visible;
-}
-
-@keyframes dropdownFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.user-info {
-  padding: 20px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-  background: linear-gradient(to bottom, rgba(76, 175, 80, 0.03), transparent);
-}
-
-.user-name {
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: #2c3e50;
-  margin: 0 0 6px 0;
-  letter-spacing: 0.3px;
-  word-break: break-word;
-}
-
-.user-email {
-  font-size: 0.88rem;
-  color: #7f8c8d;
-  margin: 0;
-  word-break: break-word;
-  font-weight: 500;
-}
-
-.logout-btn {
-  width: 100%;
-  padding: 16px 20px;
-  background: transparent;
-  border: none;
-  color: #e74c3c;
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-align: left;
-  border-radius: 0 0 12px 12px;
-  display: block;
-}
-
-.logout-btn:hover {
-  background: rgba(231, 76, 60, 0.08);
-  color: #c0392b;
-}
-
-.logout-btn:active {
-  background: rgba(231, 76, 60, 0.15);
-  transform: scale(0.98);
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .Header h1 {
-    font-size: 1.8rem;
-  }
-
-  .nav ul {
-    gap: 8px;
-    padding: 2px 8px;
-  }
-
-  .nav li {
-    padding: 8px;
-  }
-
-  .nav li img {
-    width: 24px;
-  }
-
-  .user-avatar {
-    width: 40px;
-    height: 40px;
-    font-size: 1.1rem;
-  }
-
-  .user-dropdown {
-    min-width: 200px;
-  }
-}
-
-@media (max-width: 480px) {
-  .Header h1 {
-    font-size: 1.5rem;
-  }
-
-  .nav ul {
-    gap: 6px;
-    padding: 2px 6px;
-  }
-
-  .nav li img {
-    width: 20px;
-  }
-
-  .user-avatar {
-    width: 36px;
-    height: 36px;
-    font-size: 1rem;
-    border-width: 2px;
-  }
-}
 /* ==========================================
-   Navigation: labelled items, keyboard focus, real buttons
+   Header: brand left, text navigation centred, account right.
+   Transparent over the page glow, with a hairline underneath.
    ========================================== */
+.Header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--header-h);
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--line);
+  background: rgba(7, 10, 4, 0.28);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  transition: background-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.Header.is-scrolled {
+  background: rgba(7, 10, 4, 0.9);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
 .skip-link {
   position: absolute;
   left: 12px;
   top: -60px;
   z-index: 30000;
-  background: #fff;
-  color: #1f2d2a;
+  background: var(--lime);
+  color: var(--lime-ink);
   padding: 10px 16px;
-  border-radius: 8px;
+  border-radius: var(--pill);
   font-weight: 700;
+  text-decoration: none;
   transition: top 0.2s ease;
 }
 
@@ -255,64 +41,300 @@
   top: 12px;
 }
 
-.brand-button {
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
+/* ---------- Brand ---------- */
+.brand {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
+  border-radius: var(--pill);
+  transition: transform 0.3s var(--ease);
+}
+
+.brand:hover {
+  transform: translateX(2px);
+}
+
+.brand:hover .brand-logo {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.brand:active {
+  transform: scale(0.96);
+}
+
+.brand-logo {
+  height: 38px;
+  width: auto;
+  display: block;
+  transition: transform 0.4s var(--ease);
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+/* ---------- Navigation links ---------- */
+.nav ul {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 3vw, 40px);
+  list-style: none;
+}
+
+.nav-link,
+.signin-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #fff;
+  font-size: 0.98rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: var(--pill);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.25s ease, transform 0.3s var(--ease), background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.nav-link {
+  padding: 10px 14px;
+}
+
+.nav-link__label {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  transition: transform 0.3s var(--ease);
+}
+
+/* Underline: grows from the centre on hover, stays for the current page. */
+.nav-link .nav-link__label::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.35s var(--ease), background-color 0.25s ease;
+}
+
+.nav-link:hover {
+  color: var(--lime-soft);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.nav-link:hover .nav-link__label {
+  transform: translateY(-2px);
+}
+
+.nav-link:hover .nav-link__label::after,
+.nav-link.active .nav-link__label::after {
+  transform: scaleX(1);
+}
+
+.nav-link.active .nav-link__label::after {
+  background: var(--lime);
+}
+
+/* Press: the item dips while held... */
+.nav-link:active,
+.signin-pill:active {
+  transform: scale(0.92);
+}
+
+/* ...and a lemon ripple spreads from its centre after the click. */
+.nav-link__ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(214, 245, 60, 0.55) 0%, rgba(214, 245, 60, 0) 70%);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.is-pressed .nav-link__ripple {
+  animation: navRipple 0.6s var(--ease);
+}
+
+.is-pressed .nav-link__label {
+  animation: navPop 0.45s var(--ease);
+}
+
+@keyframes navRipple {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+}
+
+@keyframes navPop {
+  0% { transform: scale(0.88); }
+  55% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Right side ---------- */
+.header-actions {
+  justify-self: end;
   display: flex;
   align-items: center;
 }
 
-.brand-logo {
-  height: 50px;
-  display: block;
+.signin-pill {
+  padding: 8px 18px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
-.nav li {
-  gap: 6px;
+.signin-pill:hover,
+.signin-pill.active {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--lime-ink);
+  transform: translateY(-2px);
 }
 
-.nav li:focus-visible,
-.user-avatar:focus-visible,
-.logout-btn:focus-visible,
-.brand-button:focus-visible {
-  outline: 3px solid #1f5c66;
-  outline-offset: 2px;
+.signin-pill:active {
+  transform: scale(0.92);
 }
 
-.nav-label {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: #1f2d2a;
-  white-space: nowrap;
+/* ---------- Account menu ---------- */
+.user-avatar-container {
+  position: relative;
 }
 
-.nav li.active .nav-label {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-
-/* Labels sit beside the icons on wide screens; on phones the icons alone are used */
-@media (max-width: 900px) {
-  .nav-label {
-    display: none;
-  }
-}
-
-/* Account button is a real <button>: reset browser styling so it looks as before */
 .user-avatar {
-  font-family: inherit;
-  padding: 0;
-  margin: 0;
-  outline: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: var(--lime);
+  color: var(--lime-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s ease;
+}
+
+.user-avatar:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 5px rgba(214, 245, 60, 0.22);
+}
+
+.user-avatar:active {
+  transform: scale(0.92);
+}
+
+.user-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  min-width: 240px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  z-index: 10000;
+  animation: dropdownFadeIn 0.25s var(--ease);
+}
+
+@keyframes dropdownFadeIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.user-info {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.user-name {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+  word-break: break-word;
+}
+
+.user-email {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  word-break: break-word;
 }
 
 .logout-btn {
-  font-family: inherit;
+  width: 100%;
+  padding: 14px 20px;
+  background: transparent;
+  border: none;
+  color: var(--danger);
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease, padding-left 0.25s var(--ease);
 }
 
-.user-dropdown[role='menu'] {
-  overflow: hidden;
+.logout-btn:hover {
+  background: var(--danger-bg);
+  padding-left: 26px;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 640px) {
+  .Header {
+    grid-template-columns: auto 1fr auto;
+    gap: 6px;
+    padding: 0 12px;
+  }
+
+  .brand-name {
+    display: none;
+  }
+
+  .brand-logo {
+    height: 34px;
+  }
+
+  .nav {
+    justify-self: center;
+  }
+
+  .nav ul {
+    gap: 0;
+  }
+
+  .nav-link {
+    padding: 10px 10px;
+    font-size: 0.92rem;
+  }
+
+  .signin-pill {
+    padding: 7px 13px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-pressed .nav-link__ripple,
+  .is-pressed .nav-link__label {
+    animation: none;
+  }
 }

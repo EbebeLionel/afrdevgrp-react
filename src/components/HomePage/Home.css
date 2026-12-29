@@ -1,365 +1,261 @@
-@import url('https://fonts.googleapis.com/css2?family=Inknut+Antiqua:wght@300;400;500;600;700&family=Kablammo&family=Inspiration&family=Jolly+Lodger&family=League+Gothic&display=swap');
-
-* {
-  margin: 0;
-  padding: 0;
-}
-
-html, body {
-  height: 100%;
-  width: 100%;
-}
-
-body {
-  min-height: 100vh;
-}
-
-.whole {
-  width: 100%;
-  height: 100%;
-  min-height: 100vh;
-}
-
 .home-content {
   width: 100%;
-  margin: 0;
-  padding: 40px 0;
-  box-sizing: border-box;
-  background:
-    radial-gradient(circle, rgba(231, 225, 225, 0.49) 40%, rgba(236, 231, 192, 0.8) 80%),
-    url('../../assets/Africa-image-final.png');
-  background-size: 100% 100%, 50% auto;
-  background-position: center, center;
-  background-repeat: no-repeat, no-repeat;
-  background-attachment: fixed;
-  min-height: 100vh;
+}
+
+/* ==========================================
+   Hero
+   ========================================== */
+.hero {
+  position: relative;
+  /* exactly one screen tall, so the continent below the buttons always fits */
+  height: calc(100vh - var(--header-h));
+  height: calc(100svh - var(--header-h));
+  min-height: 620px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2.4vh, 24px);
+  padding: clamp(20px, 5vh, 72px) var(--gutter) 24px;
+  overflow: hidden;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 900px;
+  text-align: center;
 }
 
 .main-title {
-  font-family: 'Inknut Antiqua', serif;
-  font-size: 2.5rem;
-  text-align: center;
-  color: #4A90A4;
-  margin-bottom: 50px;
-  text-decoration: underline;
-  text-decoration-color: #8FE388;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 8px;
+  /* sized by height as well as width, so short screens keep room for the continent */
+  font-size: clamp(2.4rem, min(7.4vw, 10.5vh), 5.6rem);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  color: #fff;
+  text-wrap: balance;
+  animation: heroRise 0.9s var(--ease) both;
 }
 
-.about-section,
-.mission-section {
-  margin: 60px 0;
+.hero-sub {
+  max-width: 700px;
+  margin: clamp(12px, 2.4vh, 22px) auto 0;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.86);
+  text-wrap: balance;
+  animation: heroRise 0.9s var(--ease) 0.12s both;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: clamp(16px, 3vh, 30px);
+  animation: heroRise 0.9s var(--ease) 0.24s both;
+}
+
+@keyframes heroRise {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The whole continent as the hero backdrop, centred behind the text */
+.hero-art {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  /* as tall as the hero allows, never wider than the screen */
+  height: min(92%, calc((100vw - 32px) * 87 / 73));
+  /* matches the continent outline, so the empty border of the picture is cropped away */
+  aspect-ratio: 73 / 87;
+  overflow: hidden;
+  pointer-events: none;
+  /* screen: the grey backdrop of the picture drops out, the continent stays lit */
+  mix-blend-mode: screen;
+  opacity: 0.5;
+  animation: heroArt 1.4s var(--ease) 0.1s both;
+}
+
+.hero-art img {
+  display: block;
+  /* enlarge and shift the picture so only the continent sits inside the frame */
+  width: 122.7%;
+  max-width: none;
+  height: auto;
+  margin: -19.2% 0 0 -12.3%;
+  /* darken the backdrop, then tint what is left lemon-green */
+  filter: brightness(0.6) contrast(3.2) sepia(1) hue-rotate(30deg) saturate(2.2);
+}
+
+@keyframes heroArt {
+  from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); }
+  to { opacity: 0.5; transform: translate(-50%, -50%); }
+}
+
+/* Jump links pinned along the hero's bottom edge */
+.hero-tags {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding-top: 24px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  animation: heroRise 0.9s var(--ease) 0.4s both;
+}
+
+.hero-tag {
+  padding: 7px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  background: rgba(7, 10, 4, 0.35);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: transform 0.3s var(--ease), border-color 0.25s ease, color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.hero-tag:hover {
+  transform: translateY(-3px);
+  border-color: var(--lime);
+  color: var(--lime-ink);
+  background: var(--lime);
+}
+
+.hero-tag:active {
+  transform: scale(0.94);
+}
+
+/* ==========================================
+   About / Mission
+   ========================================== */
+.story {
+  padding: clamp(56px, 9vw, 120px) 0;
+  border-top: 1px solid var(--line);
 }
 
 .section-content {
-  display: flex;
-  gap: 30px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 80px);
   align-items: center;
   width: 100%;
-  box-sizing: border-box;
-  /* Content runs edge to edge; this is only enough inset to keep text off the glass */
-  padding: 0 clamp(12px, 2vw, 32px);
+  padding: 0 var(--gutter);
+}
+
+.mission-section .section-content {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
 }
 
 .text-content {
-  flex: 1;
   min-width: 0;
 }
 
 .section-header {
-  font-family: 'Kablammo', cursive;
-  font-size: 1.8rem;
-  padding: 12px 25px;
-  display: inline-block;
-  margin-bottom: 25px;
-  position: relative;
-  font-weight: 400;
-  letter-spacing: 1px;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 5.2vw, 4.2rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: #fff;
+  margin-bottom: 28px;
 }
 
-.about-header {
-  background: linear-gradient(135deg, #F4A460, #FFB347);
-  color: #333;
-  border-radius: 0 30px 30px 0;
-  box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.1);
-}
-
-.mission-header {
-  background: linear-gradient(135deg, #FFD700, #FFA500);
-  color: #333;
-  border-radius: 30px 0 0 30px;
-  box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.1);
-  margin-left: auto;
+/* A short lemon rule above each section heading */
+.about-header::before,
+.mission-header::before {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--lime);
+  margin-bottom: 22px;
 }
 
 .section-text {
-  font-family: 'Georgia', serif;
-  font-size: 1.05rem;
-  line-height: 1.8;
-  color: #333;
-  text-align: justify;
-  padding: 15px;
-  background-color: rgba(255, 255, 255);
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  max-width: 70ch;
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  line-height: 1.75;
+  color: var(--text-muted);
 }
 
 .image-container {
-  flex: 0 0 300px;
+  position: relative;
+  border-radius: 28px;
   overflow: hidden;
-  border-radius: 15px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border: 1px solid var(--line);
+  aspect-ratio: 4 / 5;
+  max-height: 560px;
+  background: var(--surface);
+  transition: transform 0.5s var(--ease), border-color 0.3s ease, box-shadow 0.5s ease;
 }
 
 .image-container:hover {
-  transform: scale(1.05) rotate(2deg);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  transform: translateY(-6px);
+  border-color: var(--lime);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), 0 0 0 6px rgba(214, 245, 60, 0.08);
 }
 
 .image-container img {
   width: 100%;
-  height: 300px;
+  height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.3s ease;
+  transition: transform 0.8s var(--ease);
 }
 
 .image-container:hover img {
-  transform: scale(1.1);
+  transform: scale(1.06);
 }
 
-.separator {
-  margin: 80px 0;
-  text-align: center;
-}
-
-.separator hr {
-  border: none;
-  height: 2px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    #8FE388 20%,
-    #4A90A4 50%,
-    #8FE388 80%,
-    transparent
-  );
-  position: relative;
-}
-
-.separator hr::before,
-.separator hr::after {
-  content: '◆';
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #4A90A4;
-  font-size: 1.2rem;
-}
-
-.separator hr::before {
-  left: 25%;
-}
-
-.separator hr::after {
-  right: 25%;
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .main-title {
-    font-size: 1.8rem;
-  }
-
-  .section-content {
-    flex-direction: column;
-  }
-
+/* ==========================================
+   Responsive
+   ========================================== */
+@media (max-width: 820px) {
+  .section-content,
   .mission-section .section-content {
-    flex-direction: column-reverse;
+    grid-template-columns: 1fr;
+  }
+
+  /* Text first, picture second, in both sections */
+  .mission-section .image-container {
+    order: 2;
   }
 
   .image-container {
-    flex: 0 0 auto;
-    width: 100%;
-    max-width: 400px;
+    aspect-ratio: 16 / 11;
+    max-height: none;
   }
 
-  .section-header {
-    font-size: 1.5rem;
-  }
-
-  .section-text {
-    font-size: 1rem;
-  }
-
-  .eboard-grid {
-    grid-template-columns: 1fr !important;
-  }
 }
 
-/* E-Board Section */
-.eboard-section {
-  margin: 80px 0;
-}
-
-.eboard-title {
-  font-family: 'Kablammo', cursive;
-  font-size: 2.5rem;
-  text-align: center;
-  background: linear-gradient(135deg, #8FE388, #4A90A4);
-  color: white;
-  padding: 15px 40px;
-  display: inline-block;
-  border-radius: 20px;
-  margin: 0 auto 50px;
-  display: block;
-  width: fit-content;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-}
-
-.eboard-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0;
-  width: 100%;
-  margin: 0;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
-  border-radius: 0;
-  overflow: hidden;
-}
-
-.eboard-member {
-  width: 100%;
-  height: 450px;
-  position: relative;
-  overflow: hidden;
-  border: 2px solid #fff;
-}
-
-.eboard-member .flag-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 1;
-}
-
-.eboard-member .profile-image {
-  width: 60%;
-  height: auto;
-  max-height: 100%;
-  object-fit: contain;
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  z-index: 3;
-}
-
-.eboard-member .member-name {
-  font-family: 'Inspiration', cursive;
-  font-size: 3.5rem;
-  color: #F4FF5E;
-  position: absolute;
-  top: 80%;
-  right: 20%;
-  z-index: 4;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
-  margin: 0;
-  line-height: 1;
-}
-
-.eboard-member .member-position {
-  font-family: 'Jolly Lodger', cursive;
-  font-size: 2.8rem;
-  color: white;
-  position: absolute;
-  top: 70%;
-  right: 20%;
-  z-index: 4;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
-  margin: 0;
-  font-weight: 400;
-  line-height: 1;
-}
-
-.eboard-member .member-major {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 4;
-  background-color: rgba(124, 252, 0, 0.9);
-  padding: 8px 12px;
-  border-radius: 5px;
-}
-
-.eboard-member .member-major p {
-  font-family: 'League Gothic', sans-serif;
-  font-weight: bold;
-  color: #333;
-  font-size: 1rem;
-  margin: 0;
-  letter-spacing: 0.5px;
-}
-
-.eboard-member .adg-logo {
-  width: 9%;
-  min-width: 50px;
-  height: auto;
-  position: absolute;
-  bottom: 4px;
-  left: 4px;
-  z-index: 4;
-}
-
-/* Mobile Phone Responsive Design for E-Board */
 @media (max-width: 480px) {
-  .eboard-member {
-    height: 350px;
+  .hero-tags {
+    justify-content: center;
+    flex-wrap: wrap;
   }
+}
 
-  .eboard-member .flag-image {
-    width: 100%;
-    height: auto;
-    min-height: 100%;
-    object-fit: cover;
-  }
-
-  .eboard-member .profile-image {
-    width: 70%;
-    height: auto;
-    max-height: 100%;
-    object-fit: contain;
-    bottom: 0;
-  }
-
-  .eboard-member .member-name {
-    font-size: 2rem;
-    top: 85%;
-    right: 15%;
-  }
-
-  .eboard-member .member-position {
-    font-size: 1.6rem;
-    top: 75%;
-    right: 15%;
-  }
-
-  .eboard-title {
-    font-size: 1.8rem;
-    padding: 10px 25px;
-  }
-
-  .eboard-member .member-major p {
-    font-size: 0.85rem;
-  }
-
-  .eboard-member .adg-logo {
-    width: 12%;
-    min-width: 40px;
+@media (prefers-reduced-motion: reduce) {
+  .main-title,
+  .hero-sub,
+  .hero-actions,
+  .hero-tags,
+  .hero-art {
+    animation: none;
   }
 }

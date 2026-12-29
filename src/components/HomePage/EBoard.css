@@ -1,0 +1,251 @@
+/* ==========================================
+   E-Board line-up
+   Closed panels: lemon-tinted portrait with the name up the side.
+   Open panel: full colour, in front of the member's flag.
+   ========================================== */
+.eboard {
+  padding: clamp(40px, 5vw, 72px) 0 clamp(56px, 7vw, 100px);
+  border-top: 1px solid var(--line);
+}
+
+.eboard__title {
+  padding: 0 var(--gutter);
+  margin-bottom: clamp(24px, 2.6vw, 38px);
+}
+
+.eboard__title::before {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--lime);
+  margin-bottom: 22px;
+}
+
+.lineup {
+  display: flex;
+  gap: 8px;
+  height: clamp(420px, 62vh, 660px);
+  padding: 0 var(--gutter);
+  list-style: none;
+}
+
+.panel {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 26px;
+  background: linear-gradient(to top, #313d08, #161c0a 75%);
+  opacity: 0;
+  transition: flex-grow 0.7s var(--ease);
+}
+
+.panel.is-open {
+  flex-grow: 5.5;
+}
+
+/* The line-up steps in one by one when it scrolls into view */
+.eboard.is-visible .panel {
+  animation: panelIn 0.8s var(--ease) calc(var(--i) * 60ms) both;
+}
+
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(70px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Flag ---------- */
+.panel__flag {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.18);
+  transition: opacity 0.5s ease, transform 1.1s var(--ease);
+}
+
+.panel.is-open .panel__flag {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ---------- Portrait: the head stays on the panel's centre line ---------- */
+.panel__photo {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 74%;
+  width: auto;
+  max-width: none;
+  transform: translateX(calc(var(--head) * -1));
+  transform-origin: var(--head) 100%;
+  filter: grayscale(1) contrast(1.05) brightness(0.8) sepia(1) hue-rotate(28deg) saturate(1.9);
+  transition: filter 0.5s ease, transform 0.7s var(--ease);
+}
+
+.panel.is-open .panel__photo {
+  filter: none;
+  transform: translateX(calc(var(--head) * -1)) scale(1.12);
+}
+
+/* Darkens the foot of every panel so the lettering stays readable */
+.panel::after {
+  content: '';
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(to top, rgba(7, 10, 4, 0.94) 6%, rgba(7, 10, 4, 0.62) 38%, transparent);
+  pointer-events: none;
+}
+
+/* ---------- Closed: name up the side ---------- */
+.panel__spine {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 22px;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: #fff;
+  transition: opacity 0.25s ease 0.25s;
+}
+
+.panel.is-open .panel__spine {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+/* ---------- Open: who they are ---------- */
+.panel__details {
+  position: absolute;
+  z-index: 2;
+  left: 28px;
+  bottom: 26px;
+  /* fixed width, so the text never re-wraps while the panel is growing */
+  width: min(400px, 30vw);
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.panel.is-open .panel__details {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.45s ease 0.28s, transform 0.6s var(--ease) 0.28s;
+}
+
+.panel__position {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: var(--pill);
+  background: var(--lime);
+  color: var(--lime-ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.panel__name {
+  margin: 14px 0 8px;
+  font-size: clamp(2rem, 3.4vw, 3.1rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  color: #fff;
+}
+
+.panel__major {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+/* Covers the panel, so the whole strip can be clicked, tapped or tabbed to */
+.panel__trigger {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.panel__trigger:focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: -5px;
+}
+
+/* ---------- Small screens: every panel open, swipe sideways ---------- */
+@media (max-width: 900px) {
+  .lineup {
+    height: auto;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .lineup::-webkit-scrollbar {
+    display: none;
+  }
+
+  .panel,
+  .panel.is-open {
+    flex: 0 0 min(78vw, 340px);
+    height: min(118vw, 500px);
+    scroll-snap-align: start;
+  }
+
+  .panel__flag,
+  .panel.is-open .panel__flag {
+    opacity: 1;
+    transform: none;
+  }
+
+  .panel__photo,
+  .panel.is-open .panel__photo {
+    filter: none;
+    height: 80%;
+    transform: translateX(calc(var(--head) * -1));
+  }
+
+  .panel__spine,
+  .panel__trigger {
+    display: none;
+  }
+
+  .panel__details,
+  .panel.is-open .panel__details {
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    width: auto;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    opacity: 1;
+  }
+
+  .eboard.is-visible .panel {
+    animation: none;
+  }
+
+  .panel,
+  .panel *,
+  .panel.is-open .panel__details {
+    transition: none;
+  }
+}

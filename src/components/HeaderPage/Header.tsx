@@ -1,13 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFeedback } from '../common/Feedback';
 import './Header.css';
 
 const NAV_ITEMS = [
-  { path: '/', label: 'Home', icon: 'https://cdn-icons-png.flaticon.com/128/25/25694.png', className: 'home' },
-  { path: '/events', label: 'Events', icon: 'https://cdn-icons-png.flaticon.com/128/3857/3857838.png', className: 'events' },
-  { path: '/reels', label: 'Reels', icon: 'https://cdn-icons-png.flaticon.com/128/12595/12595820.png', className: 'reels' },
+  { path: '/', label: 'Home' },
+  { path: '/events', label: 'Events' },
+  { path: '/reels', label: 'Reels' },
 ];
 
 function Header() {
@@ -16,6 +16,8 @@ function Header() {
   const { currentUser, profile, logout } = useAuth();
   const { show } = useFeedback();
   const [showDropdown, setShowDropdown] = useState(false);
+  // Which nav item was just clicked, so its ripple animation can play once.
+  const [pressed, setPressed] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const avatarRef = useRef<HTMLButtonElement>(null);
 
@@ -46,6 +48,23 @@ function Header() {
     };
   }, [showDropdown]);
 
+  // The header is see-through over the page glow and turns solid once the
+  // page scrolls, so the links stay readable over photos.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Clear the "just clicked" marker once the ripple has finished.
+  useEffect(() => {
+    if (!pressed) return;
+    const timer = window.setTimeout(() => setPressed(null), 600);
+    return () => window.clearTimeout(timer);
+  }, [pressed]);
+
   const handleLogout = async () => {
     try {
       await logout();
@@ -60,98 +79,76 @@ function Header() {
 
   const displayName = profile?.fullName || currentUser?.email || 'Signed-in user';
   const initial = displayName.charAt(0).toUpperCase();
-
-  // Keyboard users get the same activation as mouse users.
-  const activate = (action: () => void) => (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      action();
-    }
-  };
+  const onAuthPage = location.pathname === '/auth';
 
   return (
-    <header className="Header">
-      <button
-        type="button"
-        className="brand-button"
-        onClick={() => navigate('/')}
-        aria-label="African Development Group Columbia, go to home page"
-      >
+    <header className={`Header ${scrolled ? 'is-scrolled' : ''}`}>
+      <NavLink to="/" className="brand" aria-label="African Development Group Columbia, home">
         <img src="/images/Adg-image2.png" alt="" className="brand-logo" />
-      </button>
+        <span className="brand-name">ADG Columbia</span>
+      </NavLink>
 
       <nav className="nav" aria-label="Main">
         <ul>
-          {NAV_ITEMS.map((item) => {
-            const active = location.pathname === item.path;
-            return (
-              <li
-                key={item.path}
-                className={`${item.className} ${active ? 'active' : ''}`}
-                role="link"
-                tabIndex={0}
-                aria-label={item.label}
-                aria-current={active ? 'page' : undefined}
-                title={item.label}
-                onClick={() => navigate(item.path)}
-                onKeyDown={activate(() => navigate(item.path))}
+          {NAV_ITEMS.map((item) => (
+            <li key={item.path}>
+              <NavLink
+                to={item.path}
+                end={item.path === '/'}
+                className={({ isActive }) =>
+                  `nav-link ${isActive ? 'active' : ''} ${pressed === item.path ? 'is-pressed' : ''}`
+                }
+                onClick={() => setPressed(item.path)}
               >
-                <img src={item.icon} alt="" />
-                <span className="nav-label">{item.label}</span>
-              </li>
-            );
-          })}
-
-          {currentUser ? (
-            <li className="user-avatar-container">
-              <button
-                ref={avatarRef}
-                type="button"
-                className="user-avatar"
-                aria-label={`Account menu for ${displayName}`}
-                aria-expanded={showDropdown}
-                aria-haspopup="menu"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowDropdown((open) => !open);
-                }}
-              >
-                {initial}
-              </button>
-              {showDropdown && (
-                <div ref={dropdownRef} className="user-dropdown" role="menu">
-                  <div className="user-info">
-                    <p className="user-name">{displayName}</p>
-                    <p className="user-email">{currentUser.email}</p>
-                  </div>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="logout-btn"
-                    onClick={handleLogout}
-                  >
-                    Sign out
-                  </button>
-                </div>
-              )}
+                <span className="nav-link__ripple" aria-hidden="true" />
+                <span className="nav-link__label">{item.label}</span>
+              </NavLink>
             </li>
-          ) : (
-            <li
-              className={`log-in ${location.pathname === '/auth' ? 'active' : ''}`}
-              role="link"
-              tabIndex={0}
-              aria-label="Sign in"
-              aria-current={location.pathname === '/auth' ? 'page' : undefined}
-              title="Sign in"
-              onClick={() => navigate('/auth', { state: { from: location.pathname } })}
-              onKeyDown={activate(() => navigate('/auth', { state: { from: location.pathname } }))}
-            >
-              <img src="https://cdn-icons-png.flaticon.com/128/6681/6681235.png" alt="" />
-              <span className="nav-label">Sign in</span>
-            </li>
-          )}
+          ))}
         </ul>
       </nav>
+
+      <div className="header-actions">
+        {currentUser ? (
+          <div className="user-avatar-container">
+            <button
+              ref={avatarRef}
+              type="button"
+              className="user-avatar"
+              aria-label={`Account menu for ${displayName}`}
+              aria-expanded={showDropdown}
+              aria-haspopup="menu"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowDropdown((open) => !open);
+              }}
+            >
+              {initial}
+            </button>
+            {showDropdown && (
+              <div ref={dropdownRef} className="user-dropdown" role="menu">
+                <div className="user-info">
+                  <p className="user-name">{displayName}</p>
+                  <p className="user-email">{currentUser.email}</p>
+                </div>
+                <button type="button" role="menuitem" className="logout-btn" onClick={handleLogout}>
+                  Sign out
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <NavLink
+            to="/auth"
+            state={{ from: onAuthPage ? '/' : location.pathname }}
+            className={`signin-pill ${onAuthPage ? 'active' : ''} ${pressed === '/auth' ? 'is-pressed' : ''}`}
+            onClick={() => setPressed('/auth')}
+          >
+            <span className="nav-link__ripple" aria-hidden="true" />
+            <span className="nav-link__label">Sign in</span>
+          </NavLink>
+        )}
+      </div>
     </header>
   );
 }
