@@ -3,6 +3,7 @@
   "framework": "create-react-app",
   "buildCommand": "npm run build",
   "outputDirectory": "build",
+  "crons": [{ "path": "/api/keepalive", "schedule": "0 14 * * *" }],
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "headers": [
     {

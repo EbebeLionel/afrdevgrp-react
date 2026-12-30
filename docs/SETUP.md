@@ -198,6 +198,9 @@ storage at 1 GB. On the Pro plan, raise the limit in Project Settings >
 Storage, in the `reel-media` bucket settings, and in `MAX_REEL_FILE_MB` in
 `src/services/storageService.ts`.
 
-**Free-plan pause:** Supabase pauses free projects after a week with no
-activity. Normal site traffic prevents this; if it ever happens, press
-**Restore** in the dashboard.
+**Free-plan pause:** Supabase pauses free projects after about a week with
+little activity, which takes events, reels and sign-in offline. A daily job
+(`api/keepalive.js`, scheduled in `vercel.json`) reads from the database to
+prevent this. Its runs are listed in Vercel under **Settings > Cron Jobs**, and
+opening `/api/keepalive` on the site runs it by hand. If the project is ever
+paused anyway, press **Restore** in the Supabase dashboard.
